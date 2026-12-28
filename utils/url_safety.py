@@ -829,8 +829,9 @@ def _redirect_hop_allowed(url: str) -> bool:
     """:func:`is_safe_url` for a redirect hop, except that a name that does not resolve here passes.
     httpx may send the hop through a proxy no ``*_PROXY`` variable names (system proxy, ``proxy=``,
     ``mounts=``), which resolves the name itself; a direct connection is refused at connect. Not
-    every resolver knows ``app.localhost`` or ``127.1``, so those are not taken for proxy-only names."""
-    return _passes_url_policy(url, unresolved_ok=not _spells_blocked_address(_url_hostname(url)))
+    every resolver knows ``app.localhost`` or ``127.1``, so those get the verdict of the address they
+    mean before any lookup: a proxy that answers from ``security.fake_ip_ranges`` resolves them too."""
+    return not _spells_blocked_address(_url_hostname(url)) and _passes_url_policy(url, unresolved_ok=True)
 
 
 def _check_redirect_hop(request: Any) -> None:
